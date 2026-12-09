@@ -6,6 +6,14 @@
 
 ---
 
+## 界面预览 / Screenshots
+
+| 插件市场主页 | 已安装管理 |
+| :---: | :---: |
+| ![社区插件市场](assets/preview-store.jpg) | ![已安装管理](assets/preview-installed.png) |
+
+---
+
 ## 中文介绍
 
 ### 核心特性
