@@ -1,0 +1,185 @@
+{
+  "updatedAt": "2026-12-10",
+  "items": [
+    {
+      "id": "agentic-awesome-skills",
+      "name": "Agentic Awesome Skills (3000+ 技能库)",
+      "category": "workflow",
+      "author": "sickn33",
+      "stars": 51227,
+      "repo": "https://github.com/sickn33/agentic-awesome-skills",
+      "summary": "超 3000 个可复用 AI Agent 技能合集，兼容 Antigravity、Claude Code、Codex 等。"
+    },
+    {
+      "id": "context-mode",
+      "name": "Context Mode (上下文压缩插件)",
+      "category": "context",
+      "author": "mksglu",
+      "stars": 35303,
+      "repo": "https://github.com/mksglu/context-mode",
+      "summary": "免费本地插件，将冗长的终端和工具输出隔离在上下文之外，大幅节省 Token。"
+    },
+    {
+      "id": "agy-fast",
+      "name": "agy-fast (Antigravity MCP 加速插件)",
+      "category": "workflow",
+      "author": "INK-Q",
+      "stars": 5077,
+      "repo": "https://github.com/INK-Q/agy-fast",
+      "summary": "专为 Google Antigravity 设计的无侵入式 MCP 加速插件。"
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia (去 AI 味写作技能)",
+      "category": "workflow",
+      "author": "Nanako0129",
+      "stars": 4075,
+      "repo": "https://github.com/Nanako0129/sepia",
+      "summary": "通用 Agent Skills 兼容的去 AI 腔调写作优化技能。"
+    },
+    {
+      "id": "conductor",
+      "name": "Conductor (规范驱动开发插件)",
+      "category": "workflow",
+      "author": "gemini-cli-extensions",
+      "stars": 3866,
+      "repo": "https://github.com/gemini-cli-extensions/conductor",
+      "summary": "面向 Antigravity 与 Gemini CLI 的规范驱动型项目开发与编排插件。"
+    },
+    {
+      "id": "awesome-ai-plugins",
+      "name": "Awesome AI Plugins (精选导航)",
+      "category": "workflow",
+      "author": "hashgraph-online",
+      "stars": 1145,
+      "repo": "https://github.com/hashgraph-online/awesome-ai-plugins",
+      "summary": "GitHub 社区整理的优质 AI Agent 插件与扩展精选清单。"
+    },
+    {
+      "id": "robotics-antigravity-plugin",
+      "name": "GDM Robotics Antigravity Plugin",
+      "category": "workflow",
+      "author": "google-deepmind",
+      "stars": 545,
+      "repo": "https://github.com/google-deepmind/robotics-antigravity-plugin",
+      "summary": "Google DeepMind 开源的机器人开发与仿真工作流 Antigravity 官方插件。"
+    },
+    {
+      "id": "dryforge-plugin",
+      "name": "DryForge Plugin",
+      "category": "workflow",
+      "author": "dryforge-ai",
+      "stars": 452,
+      "repo": "https://github.com/dryforge-ai/dryforge-plugin",
+      "summary": "受控自治的 Agent 插件框架，从意图直接编排到实现。"
+    },
+    {
+      "id": "cc-skills",
+      "name": "CC Skills (通用开发技能集)",
+      "category": "workflow",
+      "author": "samber",
+      "stars": 381,
+      "repo": "https://github.com/samber/cc-skills",
+      "summary": "跨平台工程开发技能合集（含 Go、架构、测试等专项技能）。"
+    },
+    {
+      "id": "antigravity-agy-dart",
+      "name": "Antigravity-agy-dart (缓存命中优化)",
+      "category": "context",
+      "author": "zou172866",
+      "stars": 380,
+      "repo": "https://github.com/zou172866/Antigravity-agy-dart",
+      "summary": "提升 Antigravity 上下文缓存命中率并保持工具链稳定的插件。"
+    },
+    {
+      "id": "antigravity-chinese",
+      "name": "Antigravity 全生态中文本地化套件",
+      "category": "i18n",
+      "author": "yiheng8023",
+      "stars": 349,
+      "repo": "https://github.com/yiheng8023/antigravity-chinese",
+      "summary": "Google Antigravity 全生态中文本地化与汉化支持套件。"
+    },
+    {
+      "id": "superlocalmemory",
+      "name": "SuperLocalMemory (本地持久记忆)",
+      "category": "context",
+      "author": "qualixar",
+      "stars": 296,
+      "repo": "https://github.com/qualixar/superlocalmemory",
+      "summary": "本地持久化 AI 记忆 MCP 服务与插件，跨会话记住项目知识。"
+    },
+    {
+      "id": "science-skills",
+      "name": "DeepMind Science Skills",
+      "category": "workflow",
+      "author": "google-deepmind",
+      "stars": 0,
+      "repo": "https://github.com/google-deepmind/science-skills",
+      "summary": "DeepMind 开源的科研分析、文献检索与生信技能包。"
+    },
+    {
+      "id": "antigravity-skills-vault",
+      "name": "Antigravity Skill Vault",
+      "category": "workflow",
+      "author": "rmyndharis",
+      "stars": 0,
+      "repo": "https://github.com/rmyndharis/antigravity-skills",
+      "summary": "专为 Antigravity SKILL.md 格式优化的社区技能库。"
+    },
+    {
+      "id": "awesome-antigravity-plugins",
+      "name": "Awesome Antigravity Plugins",
+      "category": "workflow",
+      "author": "biTQ-m",
+      "stars": 0,
+      "repo": "https://github.com/biTQ-m/awesome-antigravity-plugins",
+      "summary": "社区维护的 Antigravity 插件与 Sidecar 扩展合集导航。"
+    },
+    {
+      "id": "awesome-mcp-servers",
+      "name": "Awesome MCP Servers (MCP 大全)",
+      "category": "mcp",
+      "author": "punkpeye",
+      "stars": 98984,
+      "repo": "https://github.com/punkpeye/awesome-mcp-servers",
+      "summary": "GitHub 上最全的 MCP 服务器精选列表，涵盖数据库、浏览器、文件系统、云服务等。"
+    },
+    {
+      "id": "playwright-mcp",
+      "name": "Playwright MCP (微软浏览器自动化)",
+      "category": "mcp",
+      "author": "microsoft",
+      "stars": 40821,
+      "repo": "https://github.com/microsoft/playwright-mcp",
+      "summary": "微软官方开源的 Playwright MCP 服务器，让 Agent 可靠控制浏览器进行网页测试与操作。"
+    },
+    {
+      "id": "next-ai-draw-io",
+      "name": "Next AI Draw.io (AI 架构图绘制)",
+      "category": "mcp",
+      "author": "DayuanJiang",
+      "stars": 37470,
+      "repo": "https://github.com/DayuanJiang/next-ai-draw-io",
+      "summary": "结合 Draw.io 与 MCP 的 AI 流程图、架构图自动绘制工具。"
+    },
+    {
+      "id": "github-mcp-server",
+      "name": "GitHub 官方 MCP Server",
+      "category": "mcp",
+      "author": "github",
+      "stars": 35096,
+      "repo": "https://github.com/github/github-mcp-server",
+      "summary": "GitHub 官方维护的 MCP 服务器，支持读写仓库、PR、Issue、代码搜索等。"
+    },
+    {
+      "id": "n8n-mcp",
+      "name": "n8n MCP (自动化工作流)",
+      "category": "mcp",
+      "author": "czlonkowski",
+      "stars": 23360,
+      "repo": "https://github.com/czlonkowski/n8n-mcp",
+      "summary": "连接 n8n 自动化工作流平台的 MCP 服务，让 Agent 构建和管理自动化流程。"
+    }
+  ]
+}

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>社区插件市场 · Antigravity</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--color-background-primary, #ffffff);
+      color: var(--color-text-primary, #1f2328);
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-border-primary, #e5e7eb);
+    }
+    .title-wrap { display: flex; align-items: center; gap: 10px; }
+    .title-wrap h1 { font-size: 17px; font-weight: 600; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--color-background-secondary, #f3f4f6);
+      color: var(--color-text-secondary, #6b7280);
+      border: 1px solid var(--color-border-primary, #e5e7eb);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="search"], input[type="text"] {
+      background: var(--color-background-secondary, #f9fafb);
+      color: var(--color-text-primary, #1f2328);
+      border: 1px solid var(--color-border-primary, #d1d5db);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      outline: none;
+      min-width: 210px;
+    }
+    input:focus { border-color: var(--color-ring-primary, #1a73e8); }
+    button {
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--color-border-primary, #d1d5db);
+      background: var(--color-background-secondary, #f3f4f6);
+      color: var(--color-text-primary, #1f2328);
+      transition: opacity 0.15s, background 0.15s;
+    }
+    button:hover:not(:disabled) { opacity: 0.88; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary {
+      background: #1a73e8;
+      color: #ffffff;
+      border-color: #1a73e8;
+    }
+    button.danger {
+      background: var(--color-background-danger, #fee2e2);
+      color: var(--color-text-danger, #b91c1c);
+      border-color: var(--color-border-danger, #fecaca);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: transparent;
+      border: 1px solid var(--color-border-primary, #e5e7eb);
+      color: var(--color-text-secondary, #6b7280);
+    }
+    .tab.active {
+      background: #1a73e8;
+      color: #ffffff;
+      border-color: #1a73e8;
+    }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      color: var(--color-text-secondary, #6b7280);
+      font-size: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--color-background-secondary, #f9fafb);
+      border: 1px solid var(--color-border-primary, #e5e7eb);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 14px; font-weight: 600; word-break: break-word; }
+    .card-sub { font-size: 11px; color: var(--color-text-secondary, #6b7280); margin-top: 2px; }
+    .card-desc {
+      font-size: 12px;
+      color: var(--color-text-secondary, #4b5563);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tag {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--color-background-tertiary, #e5e7eb);
+      color: var(--color-text-secondary, #374151);
+    }
+    .tag.ok {
+      background: var(--color-background-success, #dcfce7);
+      color: var(--color-text-success, #166534);
+    }
+    .card-foot { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--color-border-primary, #e5e7eb); }
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--color-text-secondary, #6b7280);
+      border: 1px dashed var(--color-border-primary, #d1d5db);
+      border-radius: 10px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      background: var(--color-background-primary, #ffffff);
+      color: var(--color-text-primary, #1f2328);
+      border: 1px solid var(--color-border-primary, #d1d5db);
+      border-radius: 12px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    pre {
+      background: var(--color-background-secondary, #f3f4f6);
+      border: 1px solid var(--color-border-primary, #e5e7eb);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 280px;
+    }
+    .warn-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: var(--color-background-warning, #fef3c7);
+      color: var(--color-text-warning, #92400e);
+      border: 1px solid var(--color-border-warning, #fde68a);
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #111827;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      z-index: 100;
+      max-width: 360px;
+    }
+    .toast[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="title-wrap">
+      <h1>社区插件市场</h1>
+      <span class="badge" id="syncBadge">加载中...</span>
+    </div>
+    <div class="actions">
+      <input id="searchInput" type="search" placeholder="搜索插件、MCP、子技能、汉化..." />
+      <button id="syncBtn" type="button">同步目录</button>
+      <button id="discoverBtn" type="button">加载更多 GitHub 仓库</button>
+      <button id="addRepoBtn" class="primary" type="button">+ 添加 GitHub 仓库</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="categoryTabs"></nav>
+  <div class="meta-bar">
+    <span id="countInfo"></span>
+    <span id="pathInfo"></span>
+  </div>
+
+  <main id="mainGrid" class="grid"></main>
+
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <strong id="modalTitle">详情</strong>
+        <button id="modalCloseBtn" type="button">关闭</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module">
+    /* __EXT_APPS_SDK__ */
+
+    const CATEGORIES = [
+      { id: "all", label: "全部" },
+      { id: "mcp", label: "MCP 服务" },
+      { id: "workflow", label: "技能 / 效率" },
+      { id: "context", label: "上下文看板" },
+      { id: "i18n", label: "中文汉化" },
+      { id: "theme", label: "主题美化" },
+      { id: "acp", label: "ACP 桥接" },
+      { id: "custom", label: "自定义源" },
+      { id: "subskills", label: "子技能索引" },
+      { id: "installed", label: "已安装" }
+    ];
+
+    const CAT_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
+
+    const state = {
+      items: [],
+      installed: [],
+      subskills: [],
+      updatedAt: "",
+      skillsDir: "",
+      pluginsDir: "",
+      category: "all",
+      query: "",
+      discoverPage: 1,
+      busy: false
+    };
+
+    const app = new App({ name: "社区插件市场", version: "1.0.0" }, {});
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.hidden = true; }, 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyStateFromPayload(sc) {
+      if (!sc) return;
+      if (Array.isArray(sc.items)) state.items = sc.items;
+      if (Array.isArray(sc.installed)) state.installed = sc.installed;
+      if (Array.isArray(sc.subskills)) state.subskills = sc.subskills;
+      if (sc.updatedAt) state.updatedAt = sc.updatedAt;
+      if (sc.skillsDir) state.skillsDir = sc.skillsDir;
+      if (sc.pluginsDir) state.pluginsDir = sc.pluginsDir;
+      if (typeof sc.query === "string" && sc.query && !state.query) {
+        state.query = sc.query;
+        document.getElementById("searchInput").value = sc.query;
+      }
+      if (typeof sc.category === "string" && sc.category && state.category === "all") {
+        state.category = sc.category;
+      }
+      render();
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("categoryTabs");
+      wrap.innerHTML = "";
+      for (const cat of CATEGORIES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (state.category === cat.id ? " active" : "");
+        let label = cat.label;
+        if (cat.id === "installed") label = `${cat.label} (${state.installed.length})`;
+        else if (cat.id === "subskills") label = `${cat.label} (${state.subskills.length})`;
+        btn.textContent = label;
+        btn.onclick = () => {
+          state.category = cat.id;
+          render();
+        };
+        wrap.appendChild(btn);
+      }
+    }
+
+    function isRepoInstalled(item) {
+      if (!item.name && !item.repo) return false;
+      const slug = (item.repo || "").split("/").pop()?.toLowerCase() || "";
+      const normName = (item.name || "").toLowerCase();
+      return state.installed.some((inst) => {
+        const n = (inst.name || "").toLowerCase();
+        return n === slug || n === normName;
+      });
+    }
+
+    function render() {
+      renderTabs();
+      document.getElementById("syncBadge").textContent = `目录：${state.updatedAt || "本地"} · ${state.items.length} 项`;
+      document.getElementById("pathInfo").textContent = state.skillsDir ? `安装目录：${state.skillsDir}` : "";
+
+      const grid = document.getElementById("mainGrid");
+      grid.innerHTML = "";
+      const q = state.query.trim().toLowerCase();
+
+      if (state.category === "subskills") {
+        const filteredSub = state.subskills.filter((s) => {
+          if (!q) return true;
+          return `${s.name} ${s.group || ""} ${s.repoName || ""} ${s.author || ""} ${s.subpath || ""}`.toLowerCase().includes(q);
+        });
+        const shown = filteredSub.slice(0, 120);
+        document.getElementById("countInfo").textContent = `已索引 ${filteredSub.length} 个独立子技能${filteredSub.length > 120 ? "（当前显示前 120 个，请用搜索框精确筛选）" : ""}`;
+        if (shown.length === 0) {
+          grid.innerHTML = `<div class="empty">暂无匹配的子技能，可在「技能 / 效率」分类中点击任意技能库卡片的「展开子技能」来索引。</div>`;
+          return;
+        }
+        for (const s of shown) {
+          const isInst = state.installed.some((i) => (i.name || "").toLowerCase() === (s.name || "").toLowerCase());
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <div>
+                  <div class="card-title">${escapeHtml(s.name)}</div>
+                  <div class="card-sub">来自：${escapeHtml(s.author)}/${escapeHtml(s.repoName)}</div>
+                </div>
+                ${isInst ? `<span class="tag ok">已安装</span>` : `<span class="tag">子技能</span>`}
+              </div>
+              <p class="card-desc" style="margin-top:8px;">路径：${escapeHtml(s.subpath)}</p>
+            </div>
+            <div class="card-foot">
+              <button type="button" class="primary" data-sub-install="1">单独安装此技能</button>
+              <button type="button" data-sub-open="1">GitHub</button>
+            </div>
+          `;
+          card.querySelector('[data-sub-install="1"]').onclick = () => handleInstallSubskill(s);
+          card.querySelector('[data-sub-open="1"]').onclick = () => openExternal(s.repo);
+          grid.appendChild(card);
+        }
+        return;
+      }
+
+      if (state.category === "installed") {
+        const filtered = state.installed.filter((inst) => {
+          if (!q) return true;
+          return (inst.name + " " + (inst.displayName || "") + " " + (inst.description || "")).toLowerCase().includes(q);
+        });
+        document.getElementById("countInfo").textContent = `本地已安装 ${filtered.length} 个扩展`;
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="empty">暂无匹配的本地已安装技能或插件</div>`;
+          return;
+        }
+        for (const inst of filtered) {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <div>
+                  <div class="card-title">${escapeHtml(inst.displayName || inst.name)}</div>
+                  <div class="card-sub">${escapeHtml(inst.type === "plugin" ? "插件 (Plugin)" : "技能 (Skill)")} · ${escapeHtml(inst.name)}</div>
+                </div>
+                <span class="tag ok">已安装</span>
+              </div>
+              <p class="card-desc" style="margin-top:8px;">${escapeHtml(inst.description || inst.path)}</p>
+            </div>
+            <div class="card-foot">
+              ${inst.removable ? `<button type="button" class="danger" data-uninstall="${escapeHtml(inst.type)}:${escapeHtml(inst.name)}">卸载</button>` : `<span class="tag">当前市场自身</span>`}
+            </div>
+          `;
+          const rmBtn = card.querySelector("[data-uninstall]");
+          if (rmBtn) {
+            rmBtn.onclick = () => handleUninstall(inst.type, inst.name);
+          }
+          grid.appendChild(card);
+        }
+        return;
+      }
+
+      const filtered = state.items
+        .filter((item) => {
+          if (state.category !== "all" && item.category !== state.category) return false;
+          if (!q) return true;
+          const hay = `${item.name} ${item.author} ${item.summary} ${item.category} ${item.source}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a, b) => (b.stars || 0) - (a.stars || 0));
+
+      document.getElementById("countInfo").textContent = `共显示 ${filtered.length} 个项目`;
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty">没有找到匹配的插件或技能，试试切换分类或“同步目录”。</div>`;
+        return;
+      }
+
+      for (const item of filtered) {
+        const installed = isRepoInstalled(item);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title">${escapeHtml(item.name)}</div>
+                <div class="card-sub">作者：${escapeHtml(item.author || "社区")} ${item.stars ? `· ★ ${item.stars}` : ""}</div>
+              </div>
+              ${installed ? `<span class="tag ok">已安装</span>` : `<span class="tag">${escapeHtml(CAT_LABELS[item.category] || item.category)}</span>`}
+            </div>
+            <p class="card-desc" style="margin-top:8px;">${escapeHtml(item.summary || "暂无简介")}</p>
+          </div>
+          <div>
+            <div class="card-tags" style="margin-bottom:8px;">
+              <span class="tag">${escapeHtml(item.source || "社区")}</span>
+            </div>
+            <div class="card-foot">
+              <button type="button" data-action="inspect">预览详情</button>
+              ${item.repo && (item.category === "workflow" || item.category === "custom") ? `<button type="button" data-action="index">展开子技能</button>` : ""}
+              ${item.repo ? `<button type="button" class="primary" data-action="install">一键安装</button>` : ""}
+              ${item.repo ? `<button type="button" data-action="open">GitHub</button>` : ""}
+            </div>
+          </div>
+        `;
+        card.querySelector('[data-action="inspect"]').onclick = () => handleInspect(item);
+        const idxBtn = card.querySelector('[data-action="index"]');
+        if (idxBtn) idxBtn.onclick = () => handleIndexSkillPack(item);
+        const instBtn = card.querySelector('[data-action="install"]');
+        if (instBtn) instBtn.onclick = () => handleInstall(item);
+        const openBtn = card.querySelector('[data-action="open"]');
+        if (openBtn) openBtn.onclick = () => openExternal(item.repo);
+        grid.appendChild(card);
+      }
+    }
+
+    async function openExternal(url) {
+      if (!url) return;
+      try {
+        await app.openLink({ url });
+      } catch (e) {
+        showToast("打开链接失败：" + e.message);
+      }
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalBackdrop").hidden = false;
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").hidden = true;
+    }
+
+    async function handleDiscoverGitHub() {
+      const btn = document.getElementById("discoverBtn");
+      btn.disabled = true;
+      btn.textContent = "检索并汉化中...";
+      try {
+        const res = await app.callServerTool({
+          name: "app_discover_github",
+          arguments: { query: state.query.trim(), mode: "all", page: state.discoverPage }
+        });
+        state.discoverPage += 1;
+        applyStateFromPayload(res.structuredContent);
+        const d = res.structuredContent?.discoverResult;
+        showToast(`新增 ${d?.added ?? 0} 个仓库（GitHub 累计 ${d?.total ?? 0} 个）`);
+      } catch (e) {
+        showToast("GitHub 检索失败：" + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "加载更多 GitHub 仓库";
+      }
+    }
+
+    async function handleIndexSkillPack(item) {
+      showToast(`正在索引 ${item.name} 中的子技能...`);
+      try {
+        const res = await app.callServerTool({
+          name: "app_index_skill_pack",
+          arguments: { repo: item.repo }
+        });
+        applyStateFromPayload(res.structuredContent);
+        const f = res.structuredContent?.indexResult?.found ?? 0;
+        if (f > 0) {
+          state.category = "subskills";
+          render();
+          showToast(`已展开 ${f} 个子技能，可搜索并单独安装`);
+        } else {
+          showToast("该仓库中未检测到标准 SKILL.md 子技能目录");
+        }
+      } catch (e) {
+        showToast("展开子技能失败：" + e.message);
+      }
+    }
+
+    async function handleInstallSubskill(sub) {
+      showToast(`正在单独安装技能 ${sub.name}...`);
+      try {
+        const res = await app.callServerTool({
+          name: "app_install_subskill",
+          arguments: { repo: sub.repo, subpath: sub.subpath, name: sub.name }
+        });
+        applyStateFromPayload(res.structuredContent);
+        showToast(res.structuredContent?.installResult?.message || `已安装 ${sub.name}`);
+      } catch (e) {
+        showToast("安装子技能失败：" + e.message);
+      }
+    }
+
+    async function handleSync() {
+      const btn = document.getElementById("syncBtn");
+      btn.disabled = true;
+      btn.textContent = "同步中...";
+      try {
+        const res = await app.callServerTool({ name: "app_sync_remote_catalog", arguments: {} });
+        applyStateFromPayload(res.structuredContent);
+        const c = res.structuredContent?.syncResult?.count ?? "";
+        showToast(`已同步最新社区目录（${c} 个项目）`);
+      } catch (e) {
+        showToast("同步失败：" + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "同步目录";
+      }
+    }
+
+    async function handleInspect(item) {
+      if (!item.repo) {
+        openModal(item.name, `<p>${escapeHtml(item.summary)}</p>`);
+        return;
+      }
+      openModal(item.name, `<p>正在从 GitHub 拉取仓库结构与安全预览...</p>`);
+      try {
+        const res = await app.callServerTool({ name: "app_inspect_repo", arguments: { repo: item.repo } });
+        const d = res.structuredContent;
+        const files = (d.filesFound || []).join(", ") || "未检测到标准 plugin.json / SKILL.md";
+        openModal(item.name, `
+          <div style="font-size:12px;color:var(--color-text-secondary,#6b7280);">
+            仓库：<a href="#" id="modalRepoLink">${escapeHtml(d.repo)}</a> · ★ ${d.stars}
+          </div>
+          ${d.mcpWarning ? `<div class="warn-box">⚠️ 该仓库包含 <strong>mcp_config.json</strong>，安装启用后可能会在本机启动本地服务或命令，请先确认内容可信。</div>` : ""}
+          <div style="font-size:12px;"><strong>检测到核心文件：</strong>${escapeHtml(files)}</div>
+          ${item.installCommand ? `<div style="font-size:12px;"><strong>目录参考命令：</strong><pre>${escapeHtml(item.installCommand)}</pre></div>` : ""}
+          ${d.preview ? `<pre>${escapeHtml(d.preview)}</pre>` : `<p>${escapeHtml(d.description || item.summary)}</p>`}
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" id="modalOpenGit">打开 GitHub</button>
+            <button type="button" class="primary" id="modalInstall">一键安装</button>
+          </div>
+        `);
+        document.getElementById("modalRepoLink").onclick = (e) => { e.preventDefault(); openExternal(d.repo); };
+        document.getElementById("modalOpenGit").onclick = () => openExternal(d.repo);
+        document.getElementById("modalInstall").onclick = () => { closeModal(); handleInstall(item); };
+      } catch (e) {
+        openModal(item.name, `<div class="warn-box">预览失败：${escapeHtml(e.message)}</div>`);
+      }
+    }
+
+    async function handleInstall(item) {
+      showToast(`正在下载并安装 ${item.name}...`);
+      try {
+        const res = await app.callServerTool({
+          name: "app_install_item",
+          arguments: { repo: item.repo, name: item.name }
+        });
+        applyStateFromPayload(res.structuredContent);
+        const inst = res.structuredContent?.installResult;
+        if (inst && inst.unsupported) {
+          openModal("需要手动安装：" + item.name, `
+            <div class="warn-box">${escapeHtml(inst.message)}</div>
+            ${item.installCommand ? `<pre>${escapeHtml(item.installCommand)}</pre>` : ""}
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="primary" id="goGitBtn">打开 GitHub 仓库</button>
+            </div>
+          `);
+          document.getElementById("goGitBtn").onclick = () => openExternal(item.repo);
+        } else {
+          showToast(inst?.message || "安装完成！");
+        }
+      } catch (e) {
+        showToast("安装失败：" + e.message);
+      }
+    }
+
+    async function handleUninstall(type, name) {
+      try {
+        const res = await app.callServerTool({
+          name: "app_uninstall_item",
+          arguments: { type, name }
+        });
+        applyStateFromPayload(res.structuredContent);
+        showToast(`已卸载 ${name}`);
+      } catch (e) {
+        showToast("卸载失败：" + e.message);
+      }
+    }
+
+    function showAddRepoModal() {
+      openModal("添加自定义 GitHub 插件 / 技能仓库", `
+        <p style="font-size:12px;color:var(--color-text-secondary,#6b7280);">
+          输入 GitHub 仓库地址（例如 <code>https://github.com/rmyndharis/antigravity-skills</code> 或 <code>owner/repo</code>）：
+        </p>
+        <input id="customRepoInput" type="text" placeholder="owner/repo 或 https://github.com/..." style="width:100%;" />
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="cancelAddBtn">取消</button>
+          <button type="button" class="primary" id="confirmAddBtn">添加并收录</button>
+        </div>
+      `);
+      document.getElementById("cancelAddBtn").onclick = closeModal;
+      document.getElementById("confirmAddBtn").onclick = async () => {
+        const val = document.getElementById("customRepoInput").value.trim();
+        if (!val) return;
+        const btn = document.getElementById("confirmAddBtn");
+        btn.disabled = true;
+        btn.textContent = "解析中...";
+        try {
+          const res = await app.callServerTool({ name: "app_add_custom_repo", arguments: { repo: val } });
+          applyStateFromPayload(res.structuredContent);
+          closeModal();
+          showToast("已添加到自定义源！");
+        } catch (e) {
+          showToast("添加失败：" + e.message);
+          btn.disabled = false;
+          btn.textContent = "添加并收录";
+        }
+      };
+    }
+
+    // 绑定事件与 MCP App 生命周期（在 connect 之前注册回调）
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      render();
+    });
+    document.getElementById("syncBtn").onclick = handleSync;
+    document.getElementById("discoverBtn").onclick = handleDiscoverGitHub;
+    document.getElementById("addRepoBtn").onclick = showAddRepoModal;
+    document.getElementById("modalCloseBtn").onclick = closeModal;
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
+    app.ontoolinput = () => {
+      document.getElementById("syncBadge").textContent = "加载数据中...";
+    };
+    app.ontoolresult = (result) => {
+      applyStateFromPayload(result?.structuredContent);
+    };
+    app.onhostcontextchanged = (ctx) => {
+      if (ctx?.theme) applyDocumentTheme(ctx.theme);
+      if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+    };
+
+    await app.connect();
+    const ctx = app.getHostContext();
+    if (ctx?.theme) applyDocumentTheme(ctx.theme);
+    if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+
+    // 主动拉取一次状态（确保入口空参数打开或刷新后立即可用）
+    try {
+      const initRes = await app.callServerTool({ name: "app_get_store_state", arguments: {} });
+      applyStateFromPayload(initRes?.structuredContent);
+    } catch (e) {
+      showToast("初始化加载失败：" + e.message);
+    }
+  </script>
+</body>
+</html>
