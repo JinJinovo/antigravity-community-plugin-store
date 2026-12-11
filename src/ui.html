@@ -203,6 +203,33 @@
       max-width: 360px;
     }
     .toast[hidden] { display: none; }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--color-background-tertiary, #e5e7eb);
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progress-bar {
+      width: 40%;
+      height: 100%;
+      border-radius: 999px;
+      background: #1a73e8;
+      animation: agy-progress 1.2s ease-in-out infinite;
+    }
+    @keyframes agy-progress {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .ok-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: var(--color-background-success, #dcfce7);
+      color: var(--color-text-success, #166534);
+      border: 1px solid var(--color-border-success, #bbf7d0);
+    }
   </style>
 </head>
 <body>
@@ -513,7 +540,10 @@
     }
 
     async function handleIndexSkillPack(item) {
-      showToast(`正在索引 ${item.name} 中的子技能...`);
+      openModal(`正在展开子技能：${item.name}`, `
+        <p style="font-size:12px;color:var(--color-text-secondary,#6b7280);">正在从 GitHub 拉取仓库压缩包并扫描 SKILL.md，请稍候...</p>
+        <div class="progress-track"><div class="progress-bar"></div></div>
+      `);
       try {
         const res = await app.callServerTool({
           name: "app_index_skill_pack",
@@ -522,28 +552,59 @@
         applyStateFromPayload(res.structuredContent);
         const f = res.structuredContent?.indexResult?.found ?? 0;
         if (f > 0) {
+          closeModal();
           state.category = "subskills";
           render();
           showToast(`已展开 ${f} 个子技能，可搜索并单独安装`);
         } else {
-          showToast("该仓库中未检测到标准 SKILL.md 子技能目录");
+          openModal(`未检测到子技能：${item.name}`, `
+            <div class="warn-box">该仓库中未检测到标准 <code>SKILL.md</code> 子技能目录。</div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" id="idxGitBtn">打开 GitHub</button>
+              <button type="button" class="primary" id="idxDoneBtn">关闭</button>
+            </div>
+          `);
+          document.getElementById("idxGitBtn").onclick = () => openExternal(item.repo);
+          document.getElementById("idxDoneBtn").onclick = closeModal;
         }
       } catch (e) {
-        showToast("展开子技能失败：" + e.message);
+        openModal(`展开失败：${item.name}`, `
+          <div class="warn-box">展开子技能失败：${escapeHtml(e.message)}</div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="primary" id="idxErrClose">关闭</button>
+          </div>
+        `);
+        document.getElementById("idxErrClose").onclick = closeModal;
       }
     }
 
     async function handleInstallSubskill(sub) {
-      showToast(`正在单独安装技能 ${sub.name}...`);
+      openModal(`正在安装子技能：${sub.name}`, `
+        <p style="font-size:12px;color:var(--color-text-secondary,#6b7280);">正在下载并提取技能目录 <code>${escapeHtml(sub.subpath)}</code>，请稍候...</p>
+        <div class="progress-track"><div class="progress-bar"></div></div>
+      `);
       try {
         const res = await app.callServerTool({
           name: "app_install_subskill",
           arguments: { repo: sub.repo, subpath: sub.subpath, name: sub.name }
         });
         applyStateFromPayload(res.structuredContent);
-        showToast(res.structuredContent?.installResult?.message || `已安装 ${sub.name}`);
+        const inst = res.structuredContent?.installResult;
+        openModal(`安装完成：${sub.name}`, `
+          <div class="ok-box">✅ ${escapeHtml(inst?.message || `已安装 ${sub.name}`)}</div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="primary" id="subOkBtn">完成</button>
+          </div>
+        `);
+        document.getElementById("subOkBtn").onclick = closeModal;
       } catch (e) {
-        showToast("安装子技能失败：" + e.message);
+        openModal(`安装失败：${sub.name}`, `
+          <div class="warn-box">❌ 安装子技能失败：${escapeHtml(e.message)}</div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="primary" id="subErrBtn">关闭</button>
+          </div>
+        `);
+        document.getElementById("subErrBtn").onclick = closeModal;
       }
     }
 
@@ -596,7 +657,10 @@
     }
 
     async function handleInstall(item) {
-      showToast(`正在下载并安装 ${item.name}...`);
+      openModal(`正在安装：${item.name}`, `
+        <p style="font-size:12px;color:var(--color-text-secondary,#6b7280);">正在从 GitHub 下载仓库并检查插件/技能结构，请稍候...</p>
+        <div class="progress-track"><div class="progress-bar"></div></div>
+      `);
       try {
         const res = await app.callServerTool({
           name: "app_install_item",
@@ -608,16 +672,43 @@
           openModal("需要手动安装：" + item.name, `
             <div class="warn-box">${escapeHtml(inst.message)}</div>
             ${item.installCommand ? `<pre>${escapeHtml(item.installCommand)}</pre>` : ""}
-            <div style="display:flex;justify-content:flex-end;">
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" id="manualCloseBtn">关闭</button>
               <button type="button" class="primary" id="goGitBtn">打开 GitHub 仓库</button>
             </div>
           `);
+          document.getElementById("manualCloseBtn").onclick = closeModal;
           document.getElementById("goGitBtn").onclick = () => openExternal(item.repo);
+        } else if (inst && inst.ok) {
+          openModal("安装成功：" + item.name, `
+            <div class="ok-box">✅ ${escapeHtml(inst.message)}</div>
+            <div style="font-size:12px;color:var(--color-text-secondary,#6b7280);">安装路径：<code>${escapeHtml(inst.path || "")}</code></div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="primary" id="instOkBtn">完成</button>
+            </div>
+          `);
+          document.getElementById("instOkBtn").onclick = closeModal;
         } else {
-          showToast(inst?.message || "安装完成！");
+          openModal("安装未完成：" + item.name, `
+            <div class="warn-box">${escapeHtml(inst?.message || "未返回有效安装结果，请检查仓库格式或网络。")}</div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" id="instFailClose">关闭</button>
+              <button type="button" class="primary" id="instFailGit">打开 GitHub</button>
+            </div>
+          `);
+          document.getElementById("instFailClose").onclick = closeModal;
+          document.getElementById("instFailGit").onclick = () => openExternal(item.repo);
         }
       } catch (e) {
-        showToast("安装失败：" + e.message);
+        openModal("安装失败：" + item.name, `
+          <div class="warn-box">❌ ${escapeHtml(e.message || "请求超时或网络异常")}</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" id="errCloseBtn">关闭</button>
+            <button type="button" class="primary" id="errRetryBtn">重试</button>
+          </div>
+        `);
+        document.getElementById("errCloseBtn").onclick = closeModal;
+        document.getElementById("errRetryBtn").onclick = () => handleInstall(item);
       }
     }
 

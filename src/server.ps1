@@ -3,6 +3,7 @@
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 
 # 强制 UTF-8（无 BOM）与 TLS 1.2
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
@@ -398,16 +399,8 @@ function Invoke-IndexSkillPack {
 
     $tmpZip = Join-Path ([System.IO.Path]::GetTempPath()) ("agy_tree_" + [Guid]::NewGuid().ToString("N") + ".zip")
     try {
-        $downloaded = $false
-        foreach ($branch in @("main", "master")) {
-            $zipUrl = "https://github.com/$($parsed.owner)/$($parsed.repo)/archive/refs/heads/$branch.zip"
-            try {
-                Invoke-WebRequest -Uri $zipUrl -OutFile $tmpZip -UseBasicParsing -TimeoutSec 35 -Headers @{ "User-Agent" = "Antigravity-Community-Store/1.0" }
-                $downloaded = $true
-                break
-            } catch {}
-        }
-        if (-not $downloaded) { throw "拉取仓库压缩包失败，请检查网络或分支。" }
+        $downloaded = Download-GitHubRepoZip -Owner $parsed.owner -Repo $parsed.repo -OutFile $tmpZip
+        if (-not $downloaded) { throw "拉取仓库压缩包失败，请检查网络或仓库访问权限。" }
 
         $existing = Read-JsonFile -Path $SubskillsIndexPath -Default @{ items = @() }
         $kept = New-Object System.Collections.ArrayList
@@ -474,15 +467,7 @@ function Invoke-InstallSubskill {
 
     try {
         $zipPath = Join-Path $tmpDir "repo.zip"
-        $downloaded = $false
-        foreach ($branch in @("main", "master")) {
-            $zipUrl = "https://github.com/$($parsed.owner)/$($parsed.repo)/archive/refs/heads/$branch.zip"
-            try {
-                Invoke-WebRequest -Uri $zipUrl -OutFile $zipPath -UseBasicParsing -TimeoutSec 35 -Headers @{ "User-Agent" = "Antigravity-Community-Store/1.0" }
-                $downloaded = $true
-                break
-            } catch {}
-        }
+        $downloaded = Download-GitHubRepoZip -Owner $parsed.owner -Repo $parsed.repo -OutFile $zipPath
         if (-not $downloaded) { throw "下载仓库失败。" }
 
         $extractDir = Join-Path $tmpDir "unzipped"
@@ -606,6 +591,26 @@ function Invoke-AddCustomRepo {
     return $info
 }
 
+function Download-GitHubRepoZip {
+    param([string]$Owner, [string]$Repo, [string]$OutFile)
+    $urls = @(
+        "https://github.com/$Owner/$Repo/archive/HEAD.zip",
+        "https://github.com/$Owner/$Repo/archive/refs/heads/main.zip",
+        "https://github.com/$Owner/$Repo/archive/refs/heads/master.zip"
+    )
+    foreach ($u in $urls) {
+        try {
+            $wc = New-Object System.Net.WebClient
+            $wc.Headers.Add("User-Agent", "Antigravity-Community-Store/1.0")
+            $wc.DownloadFile($u, $OutFile)
+            if ((Test-Path -LiteralPath $OutFile) -and ((Get-Item -LiteralPath $OutFile).Length -gt 0)) {
+                return $true
+            }
+        } catch {}
+    }
+    return $false
+}
+
 function Invoke-InstallFromGitHub {
     param([string]$RepoUrl, [string]$ItemName = "")
     $parsed = Parse-GitHubRepo -UrlOrSlug $RepoUrl
@@ -618,17 +623,9 @@ function Invoke-InstallFromGitHub {
 
     try {
         $zipPath = Join-Path $tmpDir "repo.zip"
-        $downloaded = $false
-        foreach ($branch in @("main", "master")) {
-            $zipUrl = "https://github.com/$($parsed.owner)/$($parsed.repo)/archive/refs/heads/$branch.zip"
-            try {
-                Invoke-WebRequest -Uri $zipUrl -OutFile $zipPath -UseBasicParsing -TimeoutSec 30 -Headers @{ "User-Agent" = "Antigravity-Community-Store/1.0" }
-                $downloaded = $true
-                break
-            } catch {}
-        }
+        $downloaded = Download-GitHubRepoZip -Owner $parsed.owner -Repo $parsed.repo -OutFile $zipPath
         if (-not $downloaded) {
-            throw "下载仓库压缩包失败，请检查网络或确认仓库存在 main/master 分支。"
+            throw "下载仓库压缩包失败，请检查网络或确认仓库可公开访问。"
         }
 
         $extractDir = Join-Path $tmpDir "unzipped"
