@@ -46,13 +46,17 @@ community-plugin-store/
 ```
 
 ### 安装与使用（Windows）
+#### 方式一：下载 Release 一键部署（推荐）
+1. 前往本仓库右侧 [**Releases**](https://github.com/JinJinovo/antigravity-community-plugin-store/releases) 下载最新压缩包并解压。
+2. 双击运行 **`一键安装.bat`**。
+3. 重启或打开 Antigravity，在左侧边栏或右侧辅助栏 `+` 菜单中打开 **「社区插件市场」** 即可使用。
+
+#### 方式二：源码运行
 1. 克隆或下载本仓库到本地。
 2. 在 PowerShell 中执行构建与部署脚本：
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
    ```
-3. 脚本会自动生成单文件 `dist/app.html`，并将插件部署到 `%USERPROFILE%\.gemini\config\plugins\community-plugin-store\`。
-4. 在 Antigravity 左侧边栏或右侧辅助栏 `+` 菜单中打开 **「社区插件市场」** 即可使用。
 
 ---
 
@@ -83,6 +87,12 @@ community-plugin-store/
 - `build.ps1`: Single-file HTML builder and plugin installer
 
 ### Installation (Windows)
+#### Option 1: One-Click Release Install (Recommended)
+1. Download and extract the latest `.zip` from [**Releases**](https://github.com/JinJinovo/antigravity-community-plugin-store/releases).
+2. Double-click **`一键安装.bat`**.
+3. Restart or open Antigravity, then launch **Community Plugin Store** from the left sidebar or side-pane `+` menu.
+
+#### Option 2: From Source
 1. Clone or download this repository.
 2. Run the build & install script:
    ```powershell
