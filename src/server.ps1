@@ -39,6 +39,11 @@ $RemoteCachePath = Join-Path $DataDir "remote_catalog.json"
 $GitHubCachePath = Join-Path $DataDir "github_discover.json"
 $SubskillsIndexPath = Join-Path $DataDir "subskills_index.json"
 $CustomReposPath = Join-Path $DataDir "custom_repos.json"
+$JobsDir = Join-Path $DataDir "jobs"
+if (-not (Test-Path -LiteralPath $JobsDir)) {
+    New-Item -ItemType Directory -Path $JobsDir -Force | Out-Null
+}
+$WorkerScriptPath = Join-Path $ScriptRoot "install_worker.ps1"
 $InstalledMetaPath = Join-Path $DataDir "installed.json"
 
 $SkillsRoot = Join-Path $env:USERPROFILE ".gemini\config\skills"
@@ -708,6 +713,66 @@ function Invoke-InstallFromGitHub {
     }
 }
 
+function Invoke-StartInstallJob {
+    param([string]$RepoUrl, [string]$ItemName = "", [string]$Subpath = "")
+    if (-not (Test-Path -LiteralPath $WorkerScriptPath)) {
+        throw "未找到后台安装脚本: $WorkerScriptPath"
+    }
+    $jobId = [Guid]::NewGuid().ToString("N")
+    $statusFile = Join-Path $JobsDir "$jobId.json"
+    Write-JsonFile -Path $statusFile -Object @{
+        percent     = 2
+        stage       = "正在启动后台安装任务..."
+        done        = $false
+        ok          = $false
+        unsupported = $false
+        message     = ""
+        path        = ""
+    }
+
+    $argList = @(
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "`"$WorkerScriptPath`"",
+        "-RepoUrl", "`"$RepoUrl`"",
+        "-StatusFile", "`"$statusFile`""
+    )
+    if (-not [string]::IsNullOrWhiteSpace($ItemName)) {
+        $argList += @("-ItemName", "`"$($ItemName -replace '"', '')`"")
+    }
+    if (-not [string]::IsNullOrWhiteSpace($Subpath)) {
+        $argList += @("-Subpath", "`"$($Subpath -replace '"', '')`"")
+    }
+
+    Start-Process -FilePath "powershell.exe" -ArgumentList $argList -WindowStyle Hidden | Out-Null
+    return @{ ok = $true; jobId = $jobId }
+}
+
+function Invoke-GetInstallStatus {
+    param([string]$JobId)
+    if ([string]::IsNullOrWhiteSpace($JobId) -or $JobId -notmatch '^[a-fA-F0-9]{32}$') {
+        throw "无效的任务 ID"
+    }
+    $statusFile = Join-Path $JobsDir "$JobId.json"
+    $st = Read-JsonFile -Path $statusFile -Default $null
+    if (-not $st) {
+        return @{ percent = 0; stage = "等待任务初始化..."; done = $false; ok = $false }
+    }
+    $res = @{
+        percent     = [int]$st.percent
+        stage       = [string]$st.stage
+        done        = [bool]$st.done
+        ok          = [bool]$st.ok
+        unsupported = [bool]$st.unsupported
+        message     = [string]$st.message
+        path        = [string]$st.path
+    }
+    if ($res.done) {
+        $res["installed"] = Get-LocalInstalled
+    }
+    return $res
+}
+
 function Invoke-UninstallItem {
     param([string]$ItemType, [string]$Name)
     if ([string]::IsNullOrWhiteSpace($Name) -or $Name -match '[\\/:\*\?"<>\|]') {
@@ -965,6 +1030,34 @@ while ($true) {
                 })
 
                 [void]$tools.Add(@{
+                    name        = "app_start_install"
+                    description = "启动后台异步下载并安装 GitHub 插件或技能任务（不超时）。"
+                    inputSchema = @{
+                        type       = "object"
+                        required   = @("repo")
+                        properties = @{
+                            repo    = @{ type = "string" }
+                            name    = @{ type = "string" }
+                            subpath = @{ type = "string" }
+                        }
+                    }
+                    _meta       = @{ ui = @{ visibility = @("app") } }
+                })
+
+                [void]$tools.Add(@{
+                    name        = "app_get_install_status"
+                    description = "查询后台安装任务实时进度与结果。"
+                    inputSchema = @{
+                        type       = "object"
+                        required   = @("jobId")
+                        properties = @{
+                            jobId = @{ type = "string" }
+                        }
+                    }
+                    _meta       = @{ ui = @{ visibility = @("app") } }
+                })
+
+                [void]$tools.Add(@{
                     name        = "app_uninstall_item"
                     description = "卸载本地已安装的技能或插件。"
                     inputSchema = @{
@@ -1044,6 +1137,16 @@ while ($true) {
                         $payload = Get-StoreStatePayload
                         $payload["installResult"] = $instRes
                         $summaryText = [string]$instRes.message
+                    }
+                    "app_start_install" {
+                        $subp = if ($tArgs.subpath) { [string]$tArgs.subpath } else { "" }
+                        $nm = if ($tArgs.name) { [string]$tArgs.name } else { "" }
+                        $payload = Invoke-StartInstallJob -RepoUrl ([string]$tArgs.repo) -ItemName $nm -Subpath $subp
+                        $summaryText = "已启动后台安装任务 $($payload.jobId)。"
+                    }
+                    "app_get_install_status" {
+                        $payload = Invoke-GetInstallStatus -JobId ([string]$tArgs.jobId)
+                        $summaryText = [string]$payload.stage
                     }
                     "app_uninstall_item" {
                         $rmRes = Invoke-UninstallItem -ItemType ([string]$tArgs.type) -Name ([string]$tArgs.name)

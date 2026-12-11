@@ -89,6 +89,7 @@ $mcpConfigJson = @'
 [System.IO.File]::WriteAllText((Join-Path $PluginInstallDir "plugin.json"), $pluginJson, $utf8NoBom)
 [System.IO.File]::WriteAllText((Join-Path $PluginInstallDir "mcp_config.json"), $mcpConfigJson, $utf8NoBom)
 Copy-Item -LiteralPath (Join-Path $SrcDir "server.ps1") -Destination (Join-Path $PluginInstallDir "server.ps1") -Force
+Copy-Item -LiteralPath (Join-Path $SrcDir "install_worker.ps1") -Destination (Join-Path $PluginInstallDir "install_worker.ps1") -Force
 Copy-Item -LiteralPath (Join-Path $DistDir "app.html") -Destination (Join-Path $PluginInstallDir "dist\app.html") -Force
 Copy-Item -LiteralPath (Join-Path $SrcDir "catalog.json") -Destination (Join-Path $PluginInstallDir "data\catalog.json") -Force
 Copy-Item -LiteralPath (Join-Path $ProjectRoot "assets\logo.svg") -Destination (Join-Path $PluginInstallDir "assets\logo.svg") -Force
